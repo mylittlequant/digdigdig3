@@ -450,6 +450,8 @@ pub enum ExchangeError {
     /// The wasm page host ends with `.onion` and this call produced no
     /// readable HTTP status (dropped fetch, timeout, handshake failure).
     /// Display is the user-facing sentence. A readable 401/403/429 is not this.
+    /// Compiled only with the `onion` feature.
+    #[cfg(feature = "onion")]
     #[error("Does not work on onion. Switch to clearnet.")]
     OnionBlocked,
 }
@@ -512,6 +514,8 @@ pub enum WebSocketError {
     FieldAbsent(String),
 
     /// Same contract as [`ExchangeError::OnionBlocked`]. Display is the sentence.
+    /// Compiled only with the `onion` feature.
+    #[cfg(feature = "onion")]
     #[error("Does not work on onion. Switch to clearnet.")]
     OnionBlocked,
 }

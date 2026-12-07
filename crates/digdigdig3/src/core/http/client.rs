@@ -619,13 +619,13 @@ impl HttpClient {
             // Treat all remaining errors as network errors on both targets.
             #[cfg(not(target_arch = "wasm32"))]
             if error.is_connect() {
-                return crate::core::onion::classify_exchange(ExchangeError::Network(
+                return classify_onion(ExchangeError::Network(
                     format!("Connection failed: {}", error),
                 ));
             }
             ExchangeError::Network(format!("HTTP error: {}", error))
         };
-        crate::core::onion::classify_exchange(mapped)
+        classify_onion(mapped)
     }
 
     /// Маппинг HTTP ошибок
@@ -716,6 +716,19 @@ fn reqwest_error_is_send_failure(text: &str) -> bool {
     text.contains("error sending request")
 }
 
+/// Onion-page classification for a call that produced no readable status.
+/// Without the `onion` feature the error is returned as it is.
+fn classify_onion(err: ExchangeError) -> ExchangeError {
+    #[cfg(feature = "onion")]
+    {
+        crate::core::onion::classify_exchange(err)
+    }
+    #[cfg(not(feature = "onion"))]
+    {
+        err
+    }
+}
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // TESTS
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -730,6 +743,14 @@ mod tests {
         assert_eq!(config.max_attempts, 3);
         assert_eq!(config.initial_backoff_ms, 100);
         assert_eq!(config.max_backoff_ms, 5000);
+    }
+
+    /// A native page is never an onion page: the network error stays itself
+    /// with and without the `onion` feature.
+    #[test]
+    fn onion_off_or_native_keeps_a_network_error() {
+        let err = ExchangeError::Network("reset".to_string());
+        assert!(matches!(classify_onion(err), ExchangeError::Network(_)));
     }
 
     #[test]

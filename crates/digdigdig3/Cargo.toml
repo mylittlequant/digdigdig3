@@ -37,6 +37,10 @@ path = "src/lib.rs"
 [features]
 default = ["all-exchanges"]
 websocket = []
+# Onion-page classification for a web hosting that serves its page on an
+# onion vhost. Off by default: a native build compiles neither the module
+# nor the `OnionBlocked` variants (dig3-core).
+onion = ["digdigdig3-core/onion"]
 # Canonical on-chain feature flags
 # onchain-evm: EIP-712 signing via k256+sha3 (HyperLiquid auth)
 onchain-evm = ["dep:k256", "dep:sha3"]

@@ -267,7 +267,7 @@ impl<P: WsProtocol> UniversalWsTransport<P> {
                 return Ok(());
             }
             if Instant::now() > deadline {
-                return Err(crate::core::onion::classify_ws(WebSocketError::Timeout));
+                return Err(classify_onion_ws(WebSocketError::Timeout));
             }
             // tokio::time::sleep panics on wasm32 — use rt abstraction.
             #[cfg(not(target_arch = "wasm32"))]
@@ -491,14 +491,14 @@ impl<P: WsProtocol> DriverTask<P> {
                     warn!(target: "dig3::ws::connect", exchange, "connection timed out");
                     let _ = self
                         .event_tx
-                        .send(Err(crate::core::onion::classify_ws(WebSocketError::Timeout)));
+                        .send(Err(classify_onion_ws(WebSocketError::Timeout)));
                     let delay = backoff.next_delay();
                     self.rt.sleep(delay).await;
                     continue;
                 }
                 Err(e) => {
                     warn!(target: "dig3::ws::connect", exchange, error = %e, "connection failed");
-                    let _ = self.event_tx.send(Err(crate::core::onion::classify_ws(
+                    let _ = self.event_tx.send(Err(classify_onion_ws(
                         WebSocketError::ConnectionError(e.to_string()),
                     )));
                     let delay = backoff.next_delay();
@@ -1389,6 +1389,19 @@ fn hex_encode(bytes: &[u8]) -> String {
     s
 }
 
+/// Onion-page classification for a connect-time failure. Without the `onion`
+/// feature the error is returned as it is.
+fn classify_onion_ws(err: WebSocketError) -> WebSocketError {
+    #[cfg(feature = "onion")]
+    {
+        crate::core::onion::classify_ws(err)
+    }
+    #[cfg(not(feature = "onion"))]
+    {
+        err
+    }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1396,6 +1409,14 @@ fn hex_encode(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A native page is never an onion page: a connect-time failure stays
+    /// itself with and without the `onion` feature.
+    #[test]
+    fn onion_off_or_native_keeps_a_connect_failure() {
+        let err = WebSocketError::ConnectionError("403".to_string());
+        assert!(matches!(classify_onion_ws(err), WebSocketError::ConnectionError(_)));
+    }
 
     #[test]
     fn transport_state_roundtrip() {
