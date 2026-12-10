@@ -34,8 +34,8 @@
 - **220 335 total events** in ~4 min (274 s WS window) ≈ 800 events/s sustained.
 
 ### Source artifacts
-- Log: `nemo\mylittleindicators\crates\mli-collector\smoke_run8.log`
-- JSON: `nemo\mylittleindicators\crates\mli-collector\smoke_data\smoke_report.json`
+- Log: `nemo/mylittleindicators/crates/mli-collector/smoke_run8.log`
+- JSON: `nemo/mylittleindicators/crates/mli-collector/smoke_data/smoke_report.json`
 
 ---
 

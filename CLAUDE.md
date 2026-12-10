@@ -131,9 +131,9 @@ backtester can warmup the ~130 non-OHLCV mli indicators. Three commits, all LOCA
   archive ($350/mo, the only paywall — optional deep-history bootstrap);
   a long-running HTTP auto-serve daemon (mlq links Station directly per the
   handoff, so not needed).
-- **WASM test note:** Windows usernames with a space (`User Name`) break the
-  wasm-bindgen-test-runner path — run station wasm tests via 8.3 short paths
-  (`user`) in `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER` + `CHROMEDRIVER`
+- **WASM test note:** a Windows username with a space (such as `First Last`)
+  breaks the wasm-bindgen-test-runner path — run station wasm tests via the
+  username's 8.3 short path in `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER` + `CHROMEDRIVER`
   (see `wasm_bar_align.rs` header). Native-only station tests are
   `cfg(not(wasm32))`-gated so the wasm test target builds.
 

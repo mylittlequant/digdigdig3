@@ -153,7 +153,7 @@ OK = WS+REST верифицированы. quiet = wired но не верифи�
 examples/e2e_metadata.rs — главный gate перед push. Покрывает 19 бирж, ~50 REST методов, ~38 WS каналов.
 
 ```
-cd nemo\digdigdig3
+cd nemo/digdigdig3
 cargo run --example e2e_metadata --quiet 2>&1 | tail -100
 ```
 

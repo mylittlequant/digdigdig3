@@ -12,8 +12,8 @@
 //! ## Run (Windows, username with a space → use 8.3 short paths to avoid the
 //! wasm-bindgen-test-runner path-quoting bug):
 //! ```sh
-//! CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER='AppData\Local\.wasm-pack\wasm-bindgen-<hash>\wasm-bindgen-test-runner.exe' \
-//! CHROMEDRIVER='.cache\dig2browser\drivers\msedgedriver\<ver>\msedgedriver.exe' \
+//! CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER='%USERPROFILE%\AppData\Local\.wasm-pack\wasm-bindgen-<hash>\wasm-bindgen-test-runner.exe' \
+//! CHROMEDRIVER='%USERPROFILE%\.cache\dig2browser\drivers\msedgedriver\<ver>\msedgedriver.exe' \
 //! WASM_BINDGEN_TEST_TIMEOUT=600 \
 //!   cargo test --target wasm32-unknown-unknown -p digdigdig3-station --test wasm_bar_align
 //! ```
